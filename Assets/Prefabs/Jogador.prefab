@@ -701,6 +701,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JogadorRede
   ShowTopMostFoldoutHeaderGroup: 1
+  fonte: {fileID: 11400000, guid: 9b33f6bc16e71174cb7c9655c476affa, type: 2}
+  materialFonte: {fileID: 2100000, guid: 90ac66ab63ed5204fbd7b083a8c37575, type: 2}
+  alturaMarcador: 0.9
+  tamanhoMarcador: 2.5
 --- !u!1 &7781421227959977531
 GameObject:
   m_ObjectHideFlags: 0

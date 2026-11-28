@@ -26,7 +26,7 @@ public class MovimentoJogador : MonoBehaviour
     private float duracaoEmpurrao;
 
     public bool SendoEmpurrado => tempoEmpurrao > 0f;
-    private bool EhJogador2 => controles == TipoControle.Setas;
+    public bool EhJogador2 => controles == TipoControle.Setas;
 
     // guarda o Rigidbody2D pra controlar a velocidade na física
     void Awake()

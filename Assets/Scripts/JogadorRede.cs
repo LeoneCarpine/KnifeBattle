@@ -1,3 +1,4 @@
+using TMPro;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -10,6 +11,12 @@ public class JogadorRede : NetworkBehaviour
     private readonly NetworkVariable<bool> empurrado = new NetworkVariable<bool>();
     private readonly NetworkVariable<float> fracaoFaca = new NetworkVariable<float>();
     private readonly NetworkVariable<int> vidas = new NetworkVariable<int>(3);
+
+    [Header("Marcador \"VOCÊ\" (só aparece no online)")]
+    [SerializeField] private TMP_FontAsset fonte;
+    [SerializeField] private Material materialFonte;       // o preset com contorno
+    [SerializeField] private float alturaMarcador = 0.9f;  // acima da barrinha da faca (que fica em 0.6)
+    [SerializeField] private float tamanhoMarcador = 2.5f;
 
     private Rigidbody2D corpo;
     private MovimentoJogador movimento;
@@ -36,6 +43,13 @@ public class JogadorRede : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
+        // o host controla o J1 e o convidado o J2: marca o personagem de quem está jogando aqui
+        bool controladoPorMim = IsServer ? !movimento.EhJogador2 : movimento.EhJogador2;
+        if (controladoPorMim)
+        {
+            CriarMarcadorVoce();
+        }
+
         if (IsServer)
         {
             return;
@@ -48,6 +62,34 @@ public class JogadorRede : NetworkBehaviour
     public override void OnNetworkDespawn()
     {
         vidas.OnValueChanged -= AoMudarVidas;
+    }
+
+    private void CriarMarcadorVoce()
+    {
+        // TextMeshPro (sem "UGUI") = texto que fica no mundo, junto do personagem, e não no Canvas
+        GameObject marcador = new GameObject("MarcadorVoce");
+        marcador.transform.SetParent(transform, false);
+        marcador.transform.localPosition = new Vector3(0f, alturaMarcador, 0f);
+
+        TextMeshPro texto = marcador.AddComponent<TextMeshPro>();
+
+        if (fonte != null)
+        {
+            texto.font = fonte;
+        }
+
+        if (materialFonte != null)
+        {
+            texto.fontSharedMaterial = materialFonte;
+        }
+
+        texto.text = "VOCÊ";
+        texto.fontSize = tamanhoMarcador;
+        texto.color = combate.CorNome;                 // laranja no J1, azul no J2
+        texto.alignment = TextAlignmentOptions.Center;
+        texto.textWrappingMode = TextWrappingModes.NoWrap;
+        texto.rectTransform.sizeDelta = new Vector2(3f, 0.5f);
+        texto.sortingOrder = 30;                       // na frente dos personagens (o maior deles é 21)
     }
 
     void FixedUpdate()
