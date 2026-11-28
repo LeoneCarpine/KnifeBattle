@@ -10,11 +10,16 @@ public class GerenciadorPartida : MonoBehaviour
     [SerializeField] private TMP_Text textoVencedor;
     private bool partidaEncerrada;
     public bool Encerrada => partidaEncerrada;
+    private bool trocandoDeCena;  // evita clicar duas vezes enquanto o som toca
     [Header("Sons")]
     [SerializeField] private AudioSource fonteSom;
     [SerializeField] private AudioClip somGolpe;
     [SerializeField] private AudioClip somMorte;
     [SerializeField] private AudioClip somFacasAnuladas;
+
+    [Header("Sons dos botões da tela de vitória")]
+    [SerializeField] private AudioClip somReiniciar;
+    [SerializeField] private AudioClip somMenu;
 
     [Header("Empurrão")]
     [SerializeField] private float forcaEmpurrao = 10f;     // velocidade inicial do empurrão
@@ -110,12 +115,29 @@ public class GerenciadorPartida : MonoBehaviour
     }
     public void ReiniciarPartida()
     {
-        SceneManager.LoadScene("Arena");
+        if (trocandoDeCena) return;
+        StartCoroutine(TrocarCenaComSom(somReiniciar, "Arena"));
     }
 
     public void VoltarAoMenu()
     {
-        SceneManager.LoadScene("MenuInicial");
+        if (trocandoDeCena) return;
+        StartCoroutine(TrocarCenaComSom(somMenu, "MenuInicial"));
+    }
+
+    // toca o som do botão e só troca de cena quando ele termina
+    // (se trocar na hora, a cena some e o som é cortado no meio)
+    private IEnumerator TrocarCenaComSom(AudioClip som, string cena)
+    {
+        trocandoDeCena = true;
+        Tocar(som);
+
+        if (som != null)
+        {
+            yield return new WaitForSeconds(som.length);
+        }
+
+        SceneManager.LoadScene(cena);
     }
 
     private void Tocar(AudioClip som)

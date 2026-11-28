@@ -572,6 +572,8 @@ MonoBehaviour:
   somGolpe: {fileID: 8300000, guid: 4c254e5cd5a4c6248a873d3845eacfbf, type: 3}
   somMorte: {fileID: 8300000, guid: d1f033e00082ac946b9418bd41e99a88, type: 3}
   somFacasAnuladas: {fileID: 8300000, guid: 05bcaab38f23795478aa55dc4540b626, type: 3}
+  somReiniciar: {fileID: 8300000, guid: 9652fe989d2a19d439bc1459ac620f38, type: 3}
+  somMenu: {fileID: 8300000, guid: 6a2326e60bf343e40bcab86db2be759c, type: 3}
   forcaEmpurrao: 10
   duracaoEmpurrao: 0.2
 --- !u!4 &470572431
@@ -2697,9 +2699,9 @@ Canvas:
   m_GameObject: {fileID: 1492508417}
   m_Enabled: 1
   serializedVersion: 3
-  m_RenderMode: 0
-  m_Camera: {fileID: 0}
-  m_PlaneDistance: 100
+  m_RenderMode: 1
+  m_Camera: {fileID: 478229125}
+  m_PlaneDistance: 5
   m_PixelPerfect: 0
   m_ReceivesEvents: 1
   m_OverrideSorting: 0
@@ -2710,7 +2712,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 100
   m_TargetDisplay: 0
 --- !u!224 &1492508421
 RectTransform:
@@ -3300,7 +3302,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1911678222
 RectTransform:
   m_ObjectHideFlags: 0

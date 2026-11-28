@@ -9,7 +9,47 @@ public class MenuController : MonoBehaviour
     [SerializeField] private AudioClip somSair;
     [SerializeField] private AudioSource musica;
 
+    [Header("Painéis")]
+    [SerializeField] private GameObject painelComoJogar;
+    [SerializeField] private GameObject painelCreditos;
+
     private bool acaoEmAndamento; // evita clicar duas vezes enquanto o som toca
+
+    void Awake()
+    {
+        // os painéis sempre começam fechados, mesmo se ficaram abertos no editor
+        FecharPaineis();
+    }
+
+    public void AbrirComoJogar()
+    {
+        AbrirPainel(painelComoJogar);
+    }
+
+    public void AbrirCreditos()
+    {
+        AbrirPainel(painelCreditos);
+    }
+
+    // chamado pelo botão VOLTAR dos dois painéis
+    public void Voltar()
+    {
+        fonteSom.PlayOneShot(somSair);
+        FecharPaineis();
+    }
+
+    private void AbrirPainel(GameObject painel)
+    {
+        if (acaoEmAndamento) return;
+        fonteSom.PlayOneShot(somJogar);
+        painel.SetActive(true);
+    }
+
+    private void FecharPaineis()
+    {
+        painelComoJogar.SetActive(false);
+        painelCreditos.SetActive(false);
+    }
 
     public void Jogar()
     {
