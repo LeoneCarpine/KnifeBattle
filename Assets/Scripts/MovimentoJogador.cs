@@ -18,7 +18,6 @@ public class MovimentoJogador : MonoBehaviour
     private Rigidbody2D corpo;
     private JogadorRede rede;
     private Vector2 direcao;
-    private Vector2 ultimaDirecaoEnviada;
 
     // empurrão: enquanto o tempo não acaba, as teclas são ignoradas
     private Vector2 velocidadeEmpurrao;
@@ -49,25 +48,12 @@ public class MovimentoJogador : MonoBehaviour
 
     private void AtualizarOnline()
     {
-        // o host controla o J1 e o convidado controla o J2; os dois usam WASD ou setas
-        bool controladoPorMim = ModoJogo.SouHost ? !EhJogador2 : EhJogador2;
-        Vector2 entrada = controladoPorMim ? LerTeclado(true, true) : Vector2.zero;
+        // cada um move o próprio personagem no seu PC, na hora, com WASD ou setas.
+        // o host não mexe no J2 enquanto ainda não passou ele pro convidado.
+        bool controladoPorMim = rede != null && rede.IsSpawned && rede.IsOwner
+            && !(ModoJogo.SouHost && EhJogador2);
 
-        if (ModoJogo.SouHost)
-        {
-            // o J2 anda com a direção que chegou do convidado
-            direcao = EhJogador2 && rede != null ? rede.DirecaoRemota : entrada;
-            return;
-        }
-
-        // convidado: não move nada aqui, só avisa o host quando a direção muda
-        direcao = Vector2.zero;
-
-        if (controladoPorMim && rede != null && rede.IsSpawned && entrada != ultimaDirecaoEnviada)
-        {
-            rede.EnviarDirecaoRpc(entrada);
-            ultimaDirecaoEnviada = entrada;
-        }
+        direcao = controladoPorMim ? LerTeclado(true, true) : Vector2.zero;
     }
 
     private Vector2 LerTeclado(bool usarWasd, bool usarSetas)
@@ -106,8 +92,9 @@ public class MovimentoJogador : MonoBehaviour
     //config velocidade nos intervalos da simulação física
     void FixedUpdate()
     {
-        // no online, a física só roda no host; o convidado recebe a posição pronta
-        if (!ModoJogo.TemAutoridade)
+        // no online, só o dono do personagem roda a física dele;
+        // nos outros PCs a posição chega pronta pela rede (Network Transform)
+        if (ModoJogo.Online && (rede == null || !rede.IsSpawned || !rede.IsOwner))
         {
             return;
         }
@@ -126,6 +113,13 @@ public class MovimentoJogador : MonoBehaviour
 
     public void Empurrar(Vector2 direcaoEmpurrao, float forca, float duracao)
     {
+        // online: se este personagem é controlado no outro PC, manda o empurrão pra lá
+        if (ModoJogo.Online && rede != null && rede.IsSpawned && !rede.IsOwner)
+        {
+            rede.EmpurrarRpc(direcaoEmpurrao, forca, duracao);
+            return;
+        }
+
         velocidadeEmpurrao = direcaoEmpurrao.normalized * forca;
         duracaoEmpurrao = duracao;
         tempoEmpurrao = duracao;

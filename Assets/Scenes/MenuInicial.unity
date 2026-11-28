@@ -2804,7 +2804,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "<color=#E0904A>J1</color>: W A S D        <color=#5AA0E6>J2</color>: SETAS\n\n<color=#F2C14E>OBJETIVO</color>\nTire os 3 corações do adversário.\n\n<color=#F2C14E>FACAS</color>\nFacas caem do céu: passe por cima para pegar. A faca dura 5 segundos (veja a barrinha).\n\n<color=#F2C14E>GOLPE</color>\nEncoste no adversário com a faca: ele perde 1 coração, é empurrado e fica invencível por 1,5 s.\n\n<color=#F2C14E>CHOQUE</color>\nOs dois com faca? As facas quebram e os dois são empurrados."
+  m_text: "<color=#E0904A>J1</color>: W A S D        <color=#5AA0E6>J2</color>: SETAS\n\n<color=#F2C14E>OBJETIVO</color>\nTire os 3 corações do adversário.\n\n<color=#F2C14E>FACAS</color>\nFacas caem do céu: passe por cima para pegar. A faca dura 5 segundos (veja a barrinha).\n\n<color=#F2C14E>GOLPE</color>\nEncoste no adversário com a faca: ele perde 1 coração, é empurrado e fica invencível por 1,5 s.\n\n<color=#F2C14E>CHOQUE</color>\nOs dois com faca? As facas quebram e os dois são empurrados.\n\n<color=#F2C14E>ONLINE</color>\nUm jogador cria a sala e manda o código; o outro digita o código e clica em ENTRAR. Cada um joga no seu PC, com WASD ou setas."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9b33f6bc16e71174cb7c9655c476affa, type: 2}
   m_sharedMaterial: {fileID: -4604318906394693657, guid: 9b33f6bc16e71174cb7c9655c476affa, type: 2}
@@ -2834,9 +2834,9 @@ MonoBehaviour:
   m_fontSize: 24
   m_fontSizeBase: 24
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 24
   m_fontStyle: 0
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 256

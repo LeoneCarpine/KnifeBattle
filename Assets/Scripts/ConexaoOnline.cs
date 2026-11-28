@@ -105,7 +105,10 @@ public class ConexaoOnline : MonoBehaviour
         instancia.rede = objeto.AddComponent<NetworkManager>();
         instancia.rede.NetworkConfig = new NetworkConfig
         {
-            NetworkTransport = instancia.transporte
+            NetworkTransport = instancia.transporte,
+            // 60 atualizações por segundo (o padrão é 30): a posição do outro jogador
+            // chega com metade do intervalo e aparece menos atrasada na tela
+            TickRate = 60
         };
 
         objeto.SetActive(true);

@@ -61,8 +61,9 @@ public class AnimacaoPersonagem : MonoBehaviour
             return;
         }
 
-        // no convidado a física não roda, então a velocidade e o empurrão vêm do host
-        bool copiarDoHost = !ModoJogo.TemAutoridade && rede != null;
+        // personagem controlado no outro PC: a física não roda aqui,
+        // então a velocidade e o empurrão vêm de quem controla ele
+        bool copiarDoHost = ModoJogo.Online && rede != null && rede.IsSpawned && !rede.IsOwner;
         Vector2 velocidade = copiarDoHost ? rede.Velocidade : fisica.linearVelocity;
         // durante o empurrão ele desliza pra trás sem "andar" e sem virar de costas
         bool empurrado = copiarDoHost
