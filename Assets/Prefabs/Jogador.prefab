@@ -218,6 +218,24 @@ Transform:
   - {fileID: 6386420715053345409}
   m_Father: {fileID: 2891776514417190018}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7638507482163375521
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2357109342966819896}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b61c1bf2623894d468f07633bb21c80a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BarraTempoFaca
+  arma: {fileID: 794602405417420989}
+  fundo: {fileID: 5954592394187423052}
+  preenchimento: {fileID: 4542957499293099207}
+  corCheia: {r: 0.49, g: 0.78, b: 0.38, a: 1}
+  corMetade: {r: 0.95, g: 0.76, b: 0.31, a: 1}
+  corAcabando: {r: 0.88, g: 0.29, b: 0.23, a: 1}
 --- !u!1 &7110438189335674582
 GameObject:
   m_ObjectHideFlags: 0
@@ -234,6 +252,10 @@ GameObject:
   - component: {fileID: 8349402068266074089}
   - component: {fileID: 3436627425227287292}
   - component: {fileID: 5565271181952268228}
+  - component: {fileID: 8678511391508841716}
+  - component: {fileID: 2398682694386504598}
+  - component: {fileID: 271754633199974627}
+  - component: {fileID: 8988102785100115231}
   m_Layer: 0
   m_Name: Jogador
   m_TagString: Untagged
@@ -556,6 +578,129 @@ MonoBehaviour:
   - {fileID: -8385030877385148522, guid: c562713fe84855344903fa6145c177b5, type: 3}
   colunasMorte: 7
   fpsMorte: 8
+--- !u!114 &5565271181952268228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7110438189335674582}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89b85dc22922d974eb26665f91a9e94a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VidaJogador
+  vidasMaximas: 3
+  coracoes: []
+  coracaoCheio: {fileID: 21300000, guid: c0841f9f53431b84c943dde71bebca90, type: 3}
+  coracaoVazio: {fileID: 21300000, guid: 1814d5bfd103e714da309162ba2d2531, type: 3}
+  tempoInvencivel: 1.5
+  intervaloPiscar: 0.1
+  corpo: {fileID: 365916153608310728}
+  espada: {fileID: 5321509438120999953}
+--- !u!114 &8678511391508841716
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7110438189335674582}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
+  GlobalObjectIdHash: 4282135276
+  InScenePlacedSourceGlobalObjectIdHash: 0
+  m_InScenePlacedDisabledByDefault: 0
+  DeferredDespawnTick: 0
+  Ownership: 1
+  AlwaysReplicateAsRoot: 0
+  SynchronizeTransform: 1
+  m_InScenePlaced: 0
+  ActiveSceneSynchronization: 0
+  SceneMigrationSynchronization: 1
+  SpawnWithObservers: 1
+  DontDestroyWithOwner: 0
+  AutoObjectParentSync: 1
+  SyncOwnerTransformWhenParented: 1
+  AllowOwnerToParent: 0
+--- !u!114 &2398682694386504598
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7110438189335674582}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e96cb6065543e43c4a752faaa1468eb1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.Components.NetworkTransform
+  ShowTopMostFoldoutHeaderGroup: 1
+  NetworkTransformExpanded: 0
+  AutoOwnerAuthorityTickOffset: 1
+  PositionInterpolationType: 0
+  RotationInterpolationType: 0
+  ScaleInterpolationType: 0
+  PositionLerpSmoothing: 1
+  PositionMaxInterpolationTime: 0.1
+  RotationLerpSmoothing: 1
+  RotationMaxInterpolationTime: 0.1
+  ScaleLerpSmoothing: 1
+  ScaleMaxInterpolationTime: 0.1
+  AuthorityMode: 0
+  TickSyncChildren: 0
+  UseUnreliableDeltas: 0
+  SyncPositionX: 1
+  SyncPositionY: 1
+  SyncPositionZ: 0
+  SyncRotAngleX: 0
+  SyncRotAngleY: 0
+  SyncRotAngleZ: 0
+  SyncScaleX: 0
+  SyncScaleY: 0
+  SyncScaleZ: 0
+  PositionThreshold: 0.001
+  RotAngleThreshold: 0.01
+  ScaleThreshold: 0.01
+  UseQuaternionSynchronization: 0
+  UseQuaternionCompression: 0
+  UseHalfFloatPrecision: 0
+  InLocalSpace: 0
+  SwitchTransformSpaceWhenParented: 0
+  Interpolate: 1
+  SlerpPosition: 0
+--- !u!114 &271754633199974627
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7110438189335674582}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80d7c879794dfda4687da0e400131852, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.Components.NetworkRigidbody2D
+  ShowTopMostFoldoutHeaderGroup: 1
+  NetworkRigidbodyBaseExpanded: 0
+  UseRigidBodyForMotion: 0
+  AutoUpdateKinematicState: 1
+  AutoSetKinematicOnDespawn: 1
+--- !u!114 &8988102785100115231
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7110438189335674582}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c85b2a0c92dd524d869ff4700569c43, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JogadorRede
+  ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &7781421227959977531
 GameObject:
   m_ObjectHideFlags: 0
@@ -740,42 +885,3 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
-
---- !u!114 &5565271181952268228
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7110438189335674582}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 89b85dc22922d974eb26665f91a9e94a, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::VidaJogador
-  vidasMaximas: 3
-  coracoes: []
-  coracaoCheio: {fileID: 21300000, guid: c0841f9f53431b84c943dde71bebca90, type: 3}
-  coracaoVazio: {fileID: 21300000, guid: 1814d5bfd103e714da309162ba2d2531, type: 3}
-  tempoInvencivel: 1.5
-  intervaloPiscar: 0.1
-  corpo: {fileID: 365916153608310728}
-  espada: {fileID: 5321509438120999953}
---- !u!114 &7638507482163375521
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2357109342966819896}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b61c1bf2623894d468f07633bb21c80a, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::BarraTempoFaca
-  arma: {fileID: 794602405417420989}
-  fundo: {fileID: 5954592394187423052}
-  preenchimento: {fileID: 4542957499293099207}
-  corCheia: {r: 0.49, g: 0.78, b: 0.38, a: 1}
-  corMetade: {r: 0.95, g: 0.76, b: 0.31, a: 1}
-  corAcabando: {r: 0.88, g: 0.29, b: 0.23, a: 1}

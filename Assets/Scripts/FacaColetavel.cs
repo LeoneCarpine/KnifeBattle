@@ -1,3 +1,4 @@
+using Unity.Netcode;
 using UnityEngine;
 
 public class FacaColetavel : MonoBehaviour
@@ -18,7 +19,8 @@ public class FacaColetavel : MonoBehaviour
 
     private void TentarColetar(Collider2D outro)
     {
-        if (coletada)
+        // no online, só o host decide quem pegou a faca
+        if (coletada || !ModoJogo.TemAutoridade)
         {
             return;
         }
@@ -33,7 +35,15 @@ public class FacaColetavel : MonoBehaviour
         if (jogador.TentarPegarFaca())
         {
             coletada = true;
-            Destroy(gameObject);
+
+            if (ModoJogo.Online)
+            {
+                GetComponent<NetworkObject>().Despawn();   // some nos dois PCs
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
         }
     }
-}
+}

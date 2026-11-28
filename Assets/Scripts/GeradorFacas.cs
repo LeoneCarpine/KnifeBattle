@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using Unity.Netcode;
 using UnityEngine;
 
 public class GeradorFacas : MonoBehaviour
@@ -14,6 +16,9 @@ public class GeradorFacas : MonoBehaviour
 
     private float tempoRestante;
 
+    // no online as facas não ficam dentro do gerador, então a contagem é feita por esta lista
+    private readonly List<GameObject> facasOnline = new List<GameObject>();
+
     void Start()
     {
         SortearIntervalo();
@@ -21,7 +26,8 @@ public class GeradorFacas : MonoBehaviour
 
     void Update()
     {
-        if (partida.Encerrada)
+        // no online, só o host cria facas
+        if (partida.Encerrada || !ModoJogo.TemAutoridade)
         {
             return;
         }
@@ -33,12 +39,23 @@ public class GeradorFacas : MonoBehaviour
             return;
         }
 
-        if (transform.childCount < maximoFacas)
+        if (QuantidadeDeFacas() < maximoFacas)
         {
             CriarFaca();
         }
 
         SortearIntervalo();
+    }
+
+    private int QuantidadeDeFacas()
+    {
+        if (!ModoJogo.Online)
+        {
+            return transform.childCount;
+        }
+
+        facasOnline.RemoveAll(faca => faca == null);   // tira as que já foram pegas
+        return facasOnline.Count;
     }
 
     private void SortearIntervalo()
@@ -60,10 +77,19 @@ public class GeradorFacas : MonoBehaviour
 
         Vector3 posicao = new Vector3(x, y, 0f);
 
-        Instantiate(
-            prefabFaca,
-            posicao,
-            Quaternion.identity,
-            transform);
+        if (!ModoJogo.Online)
+        {
+            Instantiate(
+                prefabFaca,
+                posicao,
+                Quaternion.identity,
+                transform);
+            return;
+        }
+
+        // online: cria sem "pai" (a rede não aceita) e manda aparecer nos dois PCs
+        FacaColetavel faca = Instantiate(prefabFaca, posicao, Quaternion.identity);
+        faca.GetComponent<NetworkObject>().Spawn();
+        facasOnline.Add(faca.gameObject);
     }
-}
+}

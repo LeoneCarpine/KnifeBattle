@@ -12,6 +12,8 @@ public class MenuController : MonoBehaviour
     [Header("Painéis")]
     [SerializeField] private GameObject painelComoJogar;
     [SerializeField] private GameObject painelCreditos;
+    [SerializeField] private GameObject painelModo;     // LOCAL ou ONLINE
+    [SerializeField] private GameObject painelOnline;   // criar sala / entrar com código
 
     private bool acaoEmAndamento; // evita clicar duas vezes enquanto o som toca
 
@@ -19,6 +21,34 @@ public class MenuController : MonoBehaviour
     {
         // os painéis sempre começam fechados, mesmo se ficaram abertos no editor
         FecharPaineis();
+    }
+
+    // botão JOGAR: agora pergunta o modo
+    public void Jogar()
+    {
+        AbrirPainel(painelModo);
+    }
+
+    // botão LOCAL: os dois no mesmo teclado, como antes
+    public void JogarLocal()
+    {
+        if (acaoEmAndamento) return;
+        StartCoroutine(JogarComSom());
+    }
+
+    // botão ONLINE: troca o painel de modo pelo painel online
+    public void AbrirOnline()
+    {
+        if (acaoEmAndamento) return;
+        TocarClique();
+        MostrarPainelOnline();
+    }
+
+    // abre o painel online sem som (usado também quando a conexão cai)
+    public void MostrarPainelOnline()
+    {
+        FecharPaineis();
+        painelOnline.SetActive(true);
     }
 
     public void AbrirComoJogar()
@@ -31,17 +61,22 @@ public class MenuController : MonoBehaviour
         AbrirPainel(painelCreditos);
     }
 
-    // chamado pelo botão VOLTAR dos dois painéis
+    // chamado pelo botão VOLTAR dos painéis
     public void Voltar()
     {
         fonteSom.PlayOneShot(somSair);
         FecharPaineis();
     }
 
+    public void TocarClique()
+    {
+        fonteSom.PlayOneShot(somJogar);
+    }
+
     private void AbrirPainel(GameObject painel)
     {
         if (acaoEmAndamento) return;
-        fonteSom.PlayOneShot(somJogar);
+        TocarClique();
         painel.SetActive(true);
     }
 
@@ -49,12 +84,8 @@ public class MenuController : MonoBehaviour
     {
         painelComoJogar.SetActive(false);
         painelCreditos.SetActive(false);
-    }
-
-    public void Jogar()
-    {
-        if (acaoEmAndamento) return;
-        StartCoroutine(JogarComSom());
+        painelModo.SetActive(false);
+        painelOnline.SetActive(false);
     }
 
     public void Sair()

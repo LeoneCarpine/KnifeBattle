@@ -12,10 +12,13 @@ public class CombateJogador : MonoBehaviour
     public ArmaJogador Arma { get; private set; }
     public VidaJogador Vida { get; private set; }
 
+    private JogadorRede rede;
+
     void Awake()
     {
         Arma = GetComponent<ArmaJogador>();
         Vida = GetComponent<VidaJogador>();
+        rede = GetComponent<JogadorRede>();
     }
 
     void OnCollisionEnter2D(Collision2D colisao)
@@ -30,7 +33,8 @@ public class CombateJogador : MonoBehaviour
 
     private void VerificarContato(Collision2D colisao)
     {
-        if (partida == null)
+        // no online, só o host decide quem acertou quem
+        if (partida == null || !ModoJogo.TemAutoridade)
         {
             return;
         }
@@ -55,11 +59,22 @@ public class CombateJogador : MonoBehaviour
         corpo.simulated = false;
 
         Arma.RemoverFaca();
+
+        // host: avisa o convidado pra parar este jogador também
+        if (ModoJogo.SouHost && rede != null)
+        {
+            rede.PararRpc();
+        }
     }
 
     public void Morrer()
     {
         Parar();
         GetComponent<AnimacaoPersonagem>().TocarMorte();
+
+        if (ModoJogo.SouHost && rede != null)
+        {
+            rede.MorrerRpc();
+        }
     }
-}
+}
