@@ -23,7 +23,7 @@ public class MovimentoJogador : MonoBehaviour
 
     public bool SendoEmpurrado => tempoEmpurrao > 0f;
     
-    //pega as dimensões do obj referenciado
+    // guarda o Rigidbody2D pra controlar a velocidade na física
     void Awake()
     {
         corpo = GetComponent<Rigidbody2D>();
@@ -40,49 +40,31 @@ public class MovimentoJogador : MonoBehaviour
             return;
         }
 
-        if (controles == TipoControle.WASD)
+        // escolhe as 4 teclas de acordo com o tipo de controle
+        bool wasd = controles == TipoControle.WASD;
+        Key cima = wasd ? Key.W : Key.UpArrow;
+        Key baixo = wasd ? Key.S : Key.DownArrow;
+        Key esquerda = wasd ? Key.A : Key.LeftArrow;
+        Key direita = wasd ? Key.D : Key.RightArrow;
+
+        if (teclado[cima].isPressed)
         {
-            if (teclado.wKey.isPressed)
-            {
-                direcao.y += 1f;
-            }
-
-            if (teclado.sKey.isPressed)
-            {
-                direcao.y -= 1f;
-            }
-
-            if (teclado.aKey.isPressed)
-            {
-                direcao.x -= 1f;
-            }
-
-            if (teclado.dKey.isPressed)
-            {
-                direcao.x += 1f;
-            }
+            direcao.y += 1f;
         }
-        else
+
+        if (teclado[baixo].isPressed)
         {
-            if (teclado.upArrowKey.isPressed)
-            {
-                direcao.y += 1f;
-            }
+            direcao.y -= 1f;
+        }
 
-            if (teclado.downArrowKey.isPressed)
-            {
-                direcao.y -= 1f;
-            }
+        if (teclado[esquerda].isPressed)
+        {
+            direcao.x -= 1f;
+        }
 
-            if (teclado.leftArrowKey.isPressed)
-            {
-                direcao.x -= 1f;
-            }
-
-            if (teclado.rightArrowKey.isPressed)
-            {
-                direcao.x += 1f;
-            }
+        if (teclado[direita].isPressed)
+        {
+            direcao.x += 1f;
         }
 
         direcao = Vector2.ClampMagnitude(direcao, 1f);

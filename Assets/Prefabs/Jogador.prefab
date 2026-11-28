@@ -760,6 +760,7 @@ MonoBehaviour:
   tempoInvencivel: 1.5
   intervaloPiscar: 0.1
   corpo: {fileID: 365916153608310728}
+  espada: {fileID: 5321509438120999953}
 --- !u!114 &7638507482163375521
 MonoBehaviour:
   m_ObjectHideFlags: 0

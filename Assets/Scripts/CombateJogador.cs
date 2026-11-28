@@ -57,7 +57,7 @@ public class CombateJogador : MonoBehaviour
         Arma.RemoverFaca();
     }
 
-        public void Morrer()
+    public void Morrer()
     {
         Parar();
         GetComponent<AnimacaoPersonagem>().TocarMorte();

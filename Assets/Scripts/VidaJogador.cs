@@ -13,6 +13,7 @@ public class VidaJogador : MonoBehaviour
     [SerializeField] private float tempoInvencivel = 1.5f;
     [SerializeField] private float intervaloPiscar = 0.1f;
     [SerializeField] private SpriteRenderer corpo;
+    [SerializeField] private SpriteRenderer espada;
 
     public int Vidas { get; private set; }
     public bool Invencivel { get; private set; }
@@ -54,12 +55,15 @@ public class VidaJogador : MonoBehaviour
 
         while (tempo < tempoInvencivel)
         {
-            corpo.enabled = !corpo.enabled;   // liga/desliga o desenho
+            bool visivel = !corpo.enabled;    // inverte: se estava aparecendo, some
+            corpo.enabled = visivel;
+            espada.enabled = visivel;         // a espada pisca junto, se ele pegar uma faca
             yield return new WaitForSeconds(intervaloPiscar);
             tempo += intervaloPiscar;
         }
 
         corpo.enabled = true;                 // garante que termina visível
+        espada.enabled = true;
         Invencivel = false;
     }
 }
