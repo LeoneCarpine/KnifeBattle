@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine.SceneManagement;
 using System.Collections;
 using Unity.Netcode;
+using UnityEngine.InputSystem;
 
 // NetworkBehaviour = MonoBehaviour que também sabe mandar mensagens pela rede.
 // No modo local ele funciona igual a antes.
@@ -14,6 +15,14 @@ public class GerenciadorPartida : NetworkBehaviour
     [SerializeField] private GameObject painelResultado;
     [SerializeField] private TMP_Text textoVencedor;
     [SerializeField] private GameObject botaoReiniciar;   // escondido pro convidado no online
+
+    [Header("Menu de pausa (Esc ou botão II)")]
+    [SerializeField] private GameObject painelPausa;
+    [SerializeField] private TMP_Text textoTituloPausa;
+    [SerializeField] private TMP_Text textoBotaoSair;
+    [SerializeField] private GameObject botaoPausa;
+    [SerializeField] private AudioClip somAbrirPausa;   // ao abrir o menu (botão de pausa ou Esc)
+    [SerializeField] private AudioClip somContinuar;    // ao fechar (CONTINUAR ou Esc de novo)
     private bool partidaEncerrada;
     public bool Encerrada => partidaEncerrada;
     private bool trocandoDeCena;  // evita clicar duas vezes enquanto o som toca
@@ -35,6 +44,73 @@ public class GerenciadorPartida : NetworkBehaviour
     {
         partidaEncerrada = false;
         painelResultado.SetActive(false);
+
+        // garante que o jogo não começa congelado (se alguém saiu com ele pausado)
+        Time.timeScale = 1f;
+
+        if (painelPausa != null)
+        {
+            painelPausa.SetActive(false);
+        }
+    }
+
+    void Update()
+    {
+        Keyboard teclado = Keyboard.current;
+
+        if (teclado != null && teclado.escapeKey.wasPressedThisFrame)
+        {
+            AlternarPausa();
+        }
+    }
+
+    // ---------- menu de pausa ----------
+
+    // Esc ou botão II: abre o menu se estiver fechado, fecha se estiver aberto
+    public void AlternarPausa()
+    {
+        if (painelPausa == null || partidaEncerrada || trocandoDeCena)
+        {
+            return;
+        }
+
+        if (painelPausa.activeSelf)
+        {
+            ContinuarPartida();
+            return;
+        }
+
+        if (ModoJogo.Online)
+        {
+            // no online não dá pra congelar o jogo do outro: o menu abre, mas a partida continua
+            textoTituloPausa.text = "MENU\n<size=45%>A partida continua rolando!</size>";
+            textoBotaoSair.text = "ABANDONAR";
+        }
+        else
+        {
+            // timeScale 0 = o tempo do jogo para (física, facas caindo, contagem da faca)
+            Time.timeScale = 0f;
+            textoTituloPausa.text = "PAUSADO";
+            textoBotaoSair.text = "SAIR DA PARTIDA";
+        }
+
+        // o som toca mesmo com o jogo pausado: o timeScale não afeta o áudio
+        Tocar(somAbrirPausa);
+        painelPausa.SetActive(true);
+    }
+
+    public void ContinuarPartida()
+    {
+        Tocar(somContinuar);
+        Time.timeScale = 1f;
+        painelPausa.SetActive(false);
+    }
+
+    // SAIR DA PARTIDA (local) ou ABANDONAR (online): os dois voltam pro menu inicial
+    public void SairDaPartida()
+    {
+        Time.timeScale = 1f;   // o som do botão precisa do tempo andando pra terminar
+        VoltarAoMenu();
     }
 
     // só é chamado no modo local ou no host (o CombateJogador já filtra)
@@ -144,6 +220,18 @@ public class GerenciadorPartida : NetworkBehaviour
         if (convidado)
         {
             texto += "\n<size=50%>Aguardando o host...</size>";
+        }
+
+        // fim de partida: fecha o menu de pausa (se estava aberto) e some com o botão II
+        if (painelPausa != null)
+        {
+            Time.timeScale = 1f;
+            painelPausa.SetActive(false);
+        }
+
+        if (botaoPausa != null)
+        {
+            botaoPausa.SetActive(false);
         }
 
         textoVencedor.text = texto;

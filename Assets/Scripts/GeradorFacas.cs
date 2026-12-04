@@ -89,7 +89,9 @@ public class GeradorFacas : MonoBehaviour
 
         // online: cria sem "pai" (a rede não aceita) e manda aparecer nos dois PCs
         FacaColetavel faca = Instantiate(prefabFaca, posicao, Quaternion.identity);
-        faca.GetComponent<NetworkObject>().Spawn();
+        // destroyWithScene: true = a faca some quando a arena é recarregada (Jogar novamente).
+        // Sem isso, o Netcode mantém objetos criados por código vivos na troca de cena.
+        faca.GetComponent<NetworkObject>().Spawn(true);
         facasOnline.Add(faca.gameObject);
     }
 }

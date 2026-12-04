@@ -31,7 +31,7 @@ public class CombateJogador : MonoBehaviour
     void Start()
     {
         // acha o outro jogador da cena
-        foreach (CombateJogador jogador in FindObjectsByType<CombateJogador>(FindObjectsSortMode.None))
+        foreach (CombateJogador jogador in FindObjectsByType<CombateJogador>())
         {
             if (jogador != this)
             {
