@@ -15,7 +15,15 @@ public class MovimentoJogador : MonoBehaviour
     [SerializeField] private TipoControle controles = TipoControle.WASD;
     [SerializeField] private float velocidade = 4f;
 
+    // borda de dentro das paredes da Arena (metade da largura e da altura da área livre).
+    // Paredes laterais: centro em x = ±9,5 e 1 de largura → borda em ±9.
+    // Paredes de cima/baixo: centro em y = ±5,5 e 2 de altura → borda em ±4,5.
+    [SerializeField] private Vector2 limiteArena = new Vector2(9f, 4.5f);
+
     private Rigidbody2D corpo;
+    private Collider2D colisor;
+    private ContactFilter2D filtroParedes;
+    private readonly RaycastHit2D[] acertos = new RaycastHit2D[4];
     private JogadorRede rede;
     private Vector2 direcao;
 
@@ -31,7 +39,13 @@ public class MovimentoJogador : MonoBehaviour
     void Awake()
     {
         corpo = GetComponent<Rigidbody2D>();
+        colisor = GetComponent<Collider2D>();
         rede = GetComponent<JogadorRede>();
+
+        // o "olhar à frente" do empurrão ignora triggers (facas no chão)
+        filtroParedes = new ContactFilter2D();
+        filtroParedes.useTriggers = false;
+        filtroParedes.SetLayerMask(Physics2D.GetLayerCollisionMask(gameObject.layer));
     }
 
     void Update()
@@ -103,12 +117,65 @@ public class MovimentoJogador : MonoBehaviour
         {
             // começa com força total e vai perdendo força até parar
             float forcaRestante = tempoEmpurrao / duracaoEmpurrao;
-            corpo.linearVelocity = velocidadeEmpurrao * forcaRestante;
-            tempoEmpurrao -= Time.fixedDeltaTime;
+            Vector2 velocidadeAgora = velocidadeEmpurrao * forcaRestante;
+
+            // se tem parede no caminho deste passo, o empurrão acaba encostado nela
+            if (ParedeNoCaminho(velocidadeAgora))
+            {
+                tempoEmpurrao = 0f;
+                corpo.linearVelocity = Vector2.zero;
+            }
+            else
+            {
+                corpo.linearVelocity = velocidadeAgora;
+                tempoEmpurrao -= Time.fixedDeltaTime;
+            }
+
+            ManterDentroDaArena();
             return;
         }
 
         corpo.linearVelocity = direcao * velocidade;
+        ManterDentroDaArena();
+    }
+
+    // "Olha" na direção do movimento, a distância de um passo da física (mais uma folga).
+    // As paredes não têm Rigidbody2D; o outro jogador tem, então ele não conta como parede.
+    private bool ParedeNoCaminho(Vector2 velocidadeAgora)
+    {
+        if (velocidadeAgora.sqrMagnitude < 0.0001f)
+        {
+            return false;
+        }
+
+        float distancia = velocidadeAgora.magnitude * Time.fixedDeltaTime + 0.05f;
+        int quantidade = corpo.Cast(velocidadeAgora.normalized, filtroParedes, acertos, distancia);
+
+        for (int i = 0; i < quantidade; i++)
+        {
+            if (acertos[i].rigidbody == null)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Trava de segurança: se, por qualquer motivo, o personagem passar da borda,
+    // ele volta pra dentro (a conta usa o tamanho do colisor dele)
+    private void ManterDentroDaArena()
+    {
+        Vector2 metade = colisor.bounds.extents;
+        Vector2 posicao = corpo.position;
+        Vector2 limitada = new Vector2(
+            Mathf.Clamp(posicao.x, -limiteArena.x + metade.x, limiteArena.x - metade.x),
+            Mathf.Clamp(posicao.y, -limiteArena.y + metade.y, limiteArena.y - metade.y));
+
+        if (limitada != posicao)
+        {
+            corpo.position = limitada;
+        }
     }
 
     public void Empurrar(Vector2 direcaoEmpurrao, float forca, float duracao)

@@ -295,6 +295,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MovimentoJogador
   controles: 0
   velocidade: 4
+  limiteArena: {x: 9, y: 4.5}
 --- !u!50 &6285937918029515895
 Rigidbody2D:
   serializedVersion: 5
@@ -397,6 +398,7 @@ MonoBehaviour:
   partida: {fileID: 0}
   nome: Jogador 1
   corNome: {r: 0.8784314, g: 0.5647059, b: 0.2901961, a: 1}
+  distanciaContatoOnline: 0.05
 --- !u!114 &3436627425227287292
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -610,7 +612,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 4282135276
+  GlobalObjectIdHash: 3702490511
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
