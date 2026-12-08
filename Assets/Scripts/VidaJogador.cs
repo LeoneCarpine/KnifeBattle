@@ -39,6 +39,19 @@ public class VidaJogador : MonoBehaviour
         return false;
     }
 
+    // convidado (online): o host avisou quantas vidas restam
+    public void DefinirVidasRemoto(int novasVidas)
+    {
+        bool perdeuVida = novasVidas < Vidas;
+        Vidas = novasVidas;
+        AtualizarCoracoes();
+
+        if (perdeuVida && Vidas > 0)
+        {
+            StartCoroutine(Piscar());
+        }
+    }
+
     private void AtualizarCoracoes()
     {
         // com 2 vidas: corações 0 e 1 cheios, coração 2 vazio
@@ -66,4 +79,4 @@ public class VidaJogador : MonoBehaviour
         espada.enabled = true;
         Invencivel = false;
     }
-}
+}

@@ -29,6 +29,7 @@ public class AnimacaoPersonagem : MonoBehaviour
 
     private Rigidbody2D fisica;
     private MovimentoJogador movimento;
+    private JogadorRede rede;
     private int linha = Frente;
     private int quadro;
     private float cronometro;
@@ -42,6 +43,7 @@ public class AnimacaoPersonagem : MonoBehaviour
     {
         fisica = GetComponent<Rigidbody2D>();
         movimento = GetComponent<MovimentoJogador>();
+        rede = GetComponent<JogadorRede>();
 
         // garante a ordem certa dos quadros, independente de como foram arrastados
         OrdenarPorPosicao(corpoParado);
@@ -59,9 +61,14 @@ public class AnimacaoPersonagem : MonoBehaviour
             return;
         }
 
-        Vector2 velocidade = fisica.linearVelocity;
+        // personagem controlado no outro PC: a física não roda aqui,
+        // então a velocidade e o empurrão vêm de quem controla ele
+        bool copiarDoHost = ModoJogo.Online && rede != null && rede.IsSpawned && !rede.IsOwner;
+        Vector2 velocidade = copiarDoHost ? rede.Velocidade : fisica.linearVelocity;
         // durante o empurrão ele desliza pra trás sem "andar" e sem virar de costas
-        bool empurrado = movimento != null && movimento.SendoEmpurrado;
+        bool empurrado = copiarDoHost
+            ? rede.Empurrado
+            : movimento != null && movimento.SendoEmpurrado;
         bool andando = !empurrado && velocidade.sqrMagnitude > 0.01f;
 
         // só atualiza a direção quando está andando,
@@ -151,4 +158,4 @@ public class AnimacaoPersonagem : MonoBehaviour
             return a.rect.x.CompareTo(b.rect.x);
         });
     }
-}
+}

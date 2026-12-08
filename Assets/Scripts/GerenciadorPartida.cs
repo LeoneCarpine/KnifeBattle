@@ -2,12 +2,27 @@ using UnityEngine;
 using TMPro;
 using UnityEngine.SceneManagement;
 using System.Collections;
+using Unity.Netcode;
+using UnityEngine.InputSystem;
 
-public class GerenciadorPartida : MonoBehaviour
+// NetworkBehaviour = MonoBehaviour que também sabe mandar mensagens pela rede.
+// No modo local ele funciona igual a antes.
+public class GerenciadorPartida : NetworkBehaviour
 {
+    private const int SomGolpe = 0, SomMorte = 1, SomFacasAnuladas = 2;
+
     [SerializeField] private float pausaAntesDoResultado = 0.5f;
     [SerializeField] private GameObject painelResultado;
     [SerializeField] private TMP_Text textoVencedor;
+    [SerializeField] private GameObject botaoReiniciar;   // escondido pro convidado no online
+
+    [Header("Menu de pausa (Esc ou botão II)")]
+    [SerializeField] private GameObject painelPausa;
+    [SerializeField] private TMP_Text textoTituloPausa;
+    [SerializeField] private TMP_Text textoBotaoSair;
+    [SerializeField] private GameObject botaoPausa;
+    [SerializeField] private AudioClip somAbrirPausa;   // ao abrir o menu (botão de pausa ou Esc)
+    [SerializeField] private AudioClip somContinuar;    // ao fechar (CONTINUAR ou Esc de novo)
     private bool partidaEncerrada;
     public bool Encerrada => partidaEncerrada;
     private bool trocandoDeCena;  // evita clicar duas vezes enquanto o som toca
@@ -29,7 +44,76 @@ public class GerenciadorPartida : MonoBehaviour
     {
         partidaEncerrada = false;
         painelResultado.SetActive(false);
+
+        // garante que o jogo não começa congelado (se alguém saiu com ele pausado)
+        Time.timeScale = 1f;
+
+        if (painelPausa != null)
+        {
+            painelPausa.SetActive(false);
+        }
     }
+
+    void Update()
+    {
+        Keyboard teclado = Keyboard.current;
+
+        if (teclado != null && teclado.escapeKey.wasPressedThisFrame)
+        {
+            AlternarPausa();
+        }
+    }
+
+    // ---------- menu de pausa ----------
+
+    // Esc ou botão II: abre o menu se estiver fechado, fecha se estiver aberto
+    public void AlternarPausa()
+    {
+        if (painelPausa == null || partidaEncerrada || trocandoDeCena)
+        {
+            return;
+        }
+
+        if (painelPausa.activeSelf)
+        {
+            ContinuarPartida();
+            return;
+        }
+
+        if (ModoJogo.Online)
+        {
+            // no online não dá pra congelar o jogo do outro: o menu abre, mas a partida continua
+            textoTituloPausa.text = "MENU\n<size=45%>A partida continua rolando!</size>";
+            textoBotaoSair.text = "ABANDONAR";
+        }
+        else
+        {
+            // timeScale 0 = o tempo do jogo para (física, facas caindo, contagem da faca)
+            Time.timeScale = 0f;
+            textoTituloPausa.text = "PAUSADO";
+            textoBotaoSair.text = "SAIR DA PARTIDA";
+        }
+
+        // o som toca mesmo com o jogo pausado: o timeScale não afeta o áudio
+        Tocar(somAbrirPausa);
+        painelPausa.SetActive(true);
+    }
+
+    public void ContinuarPartida()
+    {
+        Tocar(somContinuar);
+        Time.timeScale = 1f;
+        painelPausa.SetActive(false);
+    }
+
+    // SAIR DA PARTIDA (local) ou ABANDONAR (online): os dois voltam pro menu inicial
+    public void SairDaPartida()
+    {
+        Time.timeScale = 1f;   // o som do botão precisa do tempo andando pra terminar
+        VoltarAoMenu();
+    }
+
+    // só é chamado no modo local ou no host (o CombateJogador já filtra)
     public void ResolverContato(
         CombateJogador jogadorA,
         CombateJogador jogadorB)
@@ -47,7 +131,7 @@ public class GerenciadorPartida : MonoBehaviour
             jogadorA.Arma.RemoverFaca();
             jogadorB.Arma.RemoverFaca();
 
-            Tocar(somFacasAnuladas);
+            TocarParaTodos(SomFacasAnuladas);
             Empurrar(jogadorA, jogadorB);
             Empurrar(jogadorB, jogadorA);
             return;
@@ -76,12 +160,12 @@ public class GerenciadorPartida : MonoBehaviour
         bool morreu = alvo.Vida.TomarDano();
         if (morreu)
         {
-            Tocar(somMorte);
+            TocarParaTodos(SomMorte);
             EncerrarPartida(atacante, alvo);
         }
         else
         {
-            Tocar(somGolpe);
+            TocarParaTodos(SomGolpe);
             Empurrar(atacante, alvo);
         }
     }
@@ -101,18 +185,59 @@ public class GerenciadorPartida : MonoBehaviour
         perdedor.Morrer();
 
         float espera = perdedor.DuracaoMorte + pausaAntesDoResultado;
-        StartCoroutine(MostrarResultado(vencedor, espera));
+        string cor = ColorUtility.ToHtmlStringRGB(vencedor.CorNome);
+        string texto = $"<color=#{cor}>{vencedor.Nome}</color>\nVENCEU!";
+
+        StartCoroutine(MostrarResultado(texto, espera));
+
+        if (ModoJogo.SouHost)
+        {
+            MostrarResultadoRpc(texto, espera);
+        }
     }
 
-    private IEnumerator MostrarResultado(CombateJogador vencedor, float espera)
+    // host → convidado: mostra a mesma tela de vitória
+    [Rpc(SendTo.NotServer)]
+    private void MostrarResultadoRpc(string texto, float espera)
+    {
+        partidaEncerrada = true;
+        StartCoroutine(MostrarResultado(texto, espera));
+    }
+
+    private IEnumerator MostrarResultado(string texto, float espera)
     {
         // deixa a animação de morte terminar antes de cobrir a tela
         yield return new WaitForSeconds(espera);
 
-        string cor = ColorUtility.ToHtmlStringRGB(vencedor.CorNome);
-        textoVencedor.text = $"<color=#{cor}>{vencedor.Nome}</color>\nVENCEU!";
+        // no online, só o host pode reiniciar (ele leva os dois juntos para a nova partida)
+        bool convidado = ModoJogo.Online && !ModoJogo.SouHost;
+
+        if (botaoReiniciar != null)
+        {
+            botaoReiniciar.SetActive(!convidado);
+        }
+
+        if (convidado)
+        {
+            texto += "\n<size=50%>Aguardando o host...</size>";
+        }
+
+        // fim de partida: fecha o menu de pausa (se estava aberto) e some com o botão II
+        if (painelPausa != null)
+        {
+            Time.timeScale = 1f;
+            painelPausa.SetActive(false);
+        }
+
+        if (botaoPausa != null)
+        {
+            botaoPausa.SetActive(false);
+        }
+
+        textoVencedor.text = texto;
         painelResultado.SetActive(true);
     }
+
     public void ReiniciarPartida()
     {
         if (trocandoDeCena) return;
@@ -137,7 +262,50 @@ public class GerenciadorPartida : MonoBehaviour
             yield return new WaitForSeconds(som.length);
         }
 
-        SceneManager.LoadScene(cena);
+        if (!ModoJogo.Online)
+        {
+            SceneManager.LoadScene(cena);
+            yield break;
+        }
+
+        if (cena == "MenuInicial")
+        {
+            // sair da partida online: fecha a conexão e volta sozinho pro menu
+            ConexaoOnline.Desconectar();
+            SceneManager.LoadScene(cena);
+        }
+        else if (ModoJogo.SouHost)
+        {
+            // reiniciar online: o host carrega a arena pela rede e o convidado vem junto
+            NetworkManager.SceneManager.LoadScene(cena, LoadSceneMode.Single);
+        }
+    }
+
+    // som de jogo: toca aqui e, se for o host, manda o convidado tocar também
+    private void TocarParaTodos(int idSom)
+    {
+        Tocar(SomPorId(idSom));
+
+        if (ModoJogo.SouHost)
+        {
+            TocarSomRpc(idSom);
+        }
+    }
+
+    [Rpc(SendTo.NotServer)]
+    private void TocarSomRpc(int idSom)
+    {
+        Tocar(SomPorId(idSom));
+    }
+
+    private AudioClip SomPorId(int idSom)
+    {
+        switch (idSom)
+        {
+            case SomGolpe: return somGolpe;
+            case SomMorte: return somMorte;
+            default: return somFacasAnuladas;
+        }
     }
 
     private void Tocar(AudioClip som)
