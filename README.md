@@ -61,10 +61,9 @@ Projeto da disciplina de **Desenvolvimento de Games**, do curso de Engenharia de
 ```bash
 git clone https://github.com/LeoneCarpine/KnifeBattle.git
 cd KnifeBattle
-git checkout online
 ```
 
-> A branch **`online`** tem a versão completa (local + online). A **`main`** tem só o modo local.
+> A branch **`main`** tem a versão completa do jogo (modo local + online).
 
 ### 2. Abrir no Unity
 
